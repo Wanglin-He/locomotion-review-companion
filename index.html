@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Anonymous supplementary material on morphological symmetry and locomotion in modular robots.">
+  <meta name="theme-color" content="#ffffff">
+  <title>Do Symmetric Modular Robots Walk Farther? | Supplementary Material</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="assets/geometry.js" defer></script>
+  <script src="assets/motion/champions/catalog.js" defer></script>
+  <script src="site.js" defer></script>
+  <script src="route-map.js" defer></script>
+  <script src="champion-gallery.js" defer></script>
+  <script src="assets/hardware/models.js" defer></script>
+  <script src="hardware-viewer.js" defer></script>
+  <script src="assets/assembly/steps.js" defer></script>
+  <script src="assembly-steps.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="header" id="top">
+    <div class="wrap nav">
+      <a href="#top" class="brand">Supplementary Material</a>
+      <nav aria-label="Main navigation">
+        <a href="#replays">Replays</a><a href="#abstract">Overview</a><a href="#geometry">Methods</a><a href="#evidence">Results</a><a href="#assembly">Assembly</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="paper-hero wrap" aria-labelledby="paper-title">
+      <p class="eyebrow">Supplementary Material for Anonymous Review</p>
+      <h1 id="paper-title">Do Symmetric Modular Robots Walk Farther?</h1>
+      <p class="paper-subtitle">Evolutionary Search for Modular Robot Locomotion</p>
+      <p class="byline">Anonymous Authors</p>
+      <div class="hero-actions">
+        <a class="button primary" href="#replays">Explore simulations</a>
+        <a class="button secondary" href="#assembly">View assembly</a>
+      </div>
+    </section>
+
+    <section class="wrap replay-section" id="replays" aria-labelledby="replays-title">
+      <div class="replay-head">
+        <h2 id="replays-title">Interactive Simulation</h2>
+        <p>Select a champion below to replay its 20-second rollout.</p>
+      </div>
+      <div class="replay-viewer is-loading" id="champion-player">
+        <div class="motion-stage">
+          <div class="motion-scene">
+            <p id="motion-status" class="champion-replay-status" role="status">Loading replay…</p>
+            <canvas id="motion-canvas" tabindex="0" aria-label="Interactive 3D simulation replay with ground track" aria-describedby="motion-help">Interactive 3D simulation replay</canvas>
+            <figure class="route-inset">
+              <figcaption>Route overview</figcaption>
+              <canvas id="route-map" role="img" aria-label="Top-down route map showing start, finish, and current position"></canvas>
+              <div class="route-key" aria-hidden="true"><span><i></i>Traveled</span><span><i></i>Remaining</span></div>
+            </figure>
+          </div>
+          <div class="motion-dashboard">
+            <div class="motion-transport">
+              <button id="motion-play" type="button">Play</button>
+              <input id="motion-scrub" type="range" min="0" max="0" step="0.01" value="0" aria-label="Replay timeline">
+              <button id="motion-overview" type="button" aria-pressed="false">Full route</button>
+            </div>
+            <dl class="motion-live">
+              <div><dt>Elapsed time</dt><dd><output id="motion-time" for="motion-scrub" aria-label="Elapsed time" aria-live="off">0.00 s</output><span id="motion-time-total"></span></dd></div>
+              <div><dt>Path traveled</dt><dd><span id="motion-traveled">0.00 m</span></dd></div>
+              <div><dt>From start</dt><dd><span id="motion-from-start">0.00 m</span></dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="replay-info">
+          <div>
+            <p class="replay-label">CPU MuJoCo · Original policy</p>
+            <h3 id="motion-title">Evolution champion</h3>
+          </div>
+          <dl class="replay-stats">
+            <div><dt>Joints per leg</dt><dd id="motion-joints">—</dd></div>
+            <div><dt>Archived mean forward progress</dt><dd id="motion-distance">—</dd></div>
+            <div id="motion-forward-stat" hidden><dt>Forward progress in this replay</dt><dd id="motion-forward">—</dd></div>
+          </dl>
+          <p class="replay-audit" id="motion-replay-audit" hidden></p>
+          <div>
+            <p class="replay-label">Playback speed</p>
+            <div class="replay-rates" id="motion-speed" role="group" aria-label="Playback speed">
+              <button type="button" data-speed="0.5" aria-pressed="false">½×</button>
+              <button type="button" data-speed="1" aria-pressed="true">1×</button>
+              <button type="button" data-speed="2" aria-pressed="false">2×</button>
+            </div>
+          </div>
+          <div class="motion-camera">
+            <p id="motion-help">Drag the model or use the arrow keys to orbit. Use + and − to zoom.</p>
+            <div class="replay-rates" role="group" aria-label="Camera controls">
+              <button id="motion-zoom-out" type="button" aria-label="Zoom out">−</button>
+              <button id="motion-zoom-in" type="button" aria-label="Zoom in">+</button>
+              <button id="motion-reset" type="button">Reset camera</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="champion-grid" class="champion-grid" role="group" aria-label="Choose a champion"></div>
+      <template id="champion-card-template">
+        <button class="champion-card" type="button" aria-pressed="false" aria-controls="champion-player">
+          <span class="champion-card-art">
+            <img width="576" height="360" alt="" loading="lazy" decoding="async">
+            <span class="champion-card-launch" aria-hidden="true"></span>
+          </span>
+          <span class="champion-card-meta">
+            <strong class="champion-card-title"></strong>
+            <span class="champion-card-joints"></span>
+          </span>
+        </button>
+      </template>
+      <p class="replay-note">The track shows the body center projected onto the ground. <strong>Path traveled</strong> follows the bends in the route. <strong>From start</strong> measures the straight-line distance to the current position.</p>
+      <details class="replay-method">
+        <summary>About these runs</summary>
+        <p>Each champion replay is a new CPU run in MuJoCo 3.4.0 with the original winning policy. <strong>Archived mean forward progress</strong> averages the original evaluation and reevaluation scores along the starting heading.</p>
+      </details>
+    </section>
+
+    <section class="wrap abstract" id="abstract" aria-labelledby="abstract-title">
+      <div>
+        <h2 id="abstract-title">Study Overview</h2>
+        <p>We study how morphology and symmetry relate to locomotion in modular robots. The latest CAD searches evaluate progress along each robot’s starting heading.</p>
+      </div>
+      <dl class="study-design">
+        <div><dt>Modular body</dt><dd>20 mounting faces · 12 actuated joints per robot</dd></div>
+        <div><dt>Search</dt><dd>10 independent seeds</dd></div>
+        <div><dt>Evaluation</dt><dd>Forward progress · 20 s or first fall</dd></div>
+      </dl>
+    </section>
+
+    <section class="section wrap" id="geometry">
+      <div class="section-head">
+        <div><p class="eyebrow">Methods</p><h2>Interactive Reflection Analysis</h2></div>
+        <p>Compare 15 mirror planes on the same tripod.</p>
+      </div>
+      <div class="lab">
+        <div class="model-panel">
+          <div class="model-top"><strong id="plane-badge">P07 · Reflection plane</strong><button id="reset-view" class="dark-button" type="button">Reset view</button></div>
+          <canvas id="lab-model" tabindex="0" aria-label="Rotatable icosahedron. Drag or use the arrow keys to rotate." aria-describedby="model-hint">Tripod reflection model</canvas>
+          <div class="model-key"><span><i class="blue"></i>Mounted leg</span><span><i class="gold"></i>Empty-face reflection</span><span><i class="green"></i>Mirror plane</span></div>
+          <p class="model-hint" id="model-hint">Rotate by dragging or using the arrow keys.</p>
+        </div>
+        <div class="lab-inspector">
+          <h3>Choose a plane</h3>
+          <div class="planes" id="planes" role="group" aria-label="Reflection planes"></div>
+          <div aria-live="polite">
+            <div class="score-head"><span id="plane-label">P7</span><span id="plane-status" class="chip">Exact mirror match</span></div>
+            <div class="scores">
+              <div><span>Placement mismatch Fₚ</span><strong id="score-f">0</strong></div>
+              <div><span>Leg-code mismatch Jₚ</span><strong id="score-j">0</strong></div>
+            </div>
+            <p id="plane-description" class="plane-description"></p>
+            <div id="legs" class="leg-rows"></div>
+          </div>
+          <details><summary>Score definitions</summary><p>Fₚ sums the shortest face-to-face paths for legs that reflect onto empty faces. All three legs have four joints and code 2000, so Jₚ = 4 × Fₚ here. Exact CAD symmetry also checks dock orientation and part handedness.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section evidence" id="evidence" aria-labelledby="results-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="results-title">Results</h2>
+          <p>Ten straight-line reward search champions.</p>
+        </div>
+        <div class="chart-card">
+          <p id="champion-results-summary" class="results-summary"></p>
+          <table class="champion-results" aria-label="Performance by search seed" aria-describedby="champion-results-note">
+            <thead>
+              <tr><th scope="col">Seed</th><th scope="col">Joints per leg</th><th scope="col">Mean forward progress</th></tr>
+            </thead>
+            <tbody id="champion-results-body"></tbody>
+          </table>
+          <p class="source-note" id="champion-results-note">Scores average progress along the starting heading from the original evaluation and reevaluation. Each evaluation runs for up to 20 seconds and ends at the first fall.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap assembly-section" id="assembly" aria-labelledby="assembly-title">
+      <div class="section-head">
+        <h2 id="assembly-title">Robot Assembly</h2>
+        <p>Watch the robot legs dock and explore the internal assembly.</p>
+      </div>
+      <div class="assembly-grid">
+        <article class="assembly-panel" aria-labelledby="hardware-models-title">
+          <div class="assembly-panel-header">
+            <h3 id="hardware-models-title">Robot configurations</h3>
+            <div class="assembly-buttons" id="hardware-choice" role="group" aria-label="Robot configuration">
+              <button type="button" data-model="4332" aria-pressed="true">4, 3, 3, 2</button>
+              <button type="button" data-model="3333" aria-pressed="false">3, 3, 3, 3</button>
+            </div>
+          </div>
+          <div class="assembly-canvas">
+            <canvas id="hardware-canvas" tabindex="0" aria-label="Rotatable CAD robot assembly" aria-describedby="hardware-help">Robot CAD assembly</canvas>
+            <p id="hardware-status" class="assembly-status" role="status" hidden></p>
+          </div>
+          <div class="assembly-panel-controls">
+            <div class="hardware-assembly-controls">
+              <div class="assembly-buttons">
+                <button type="button" id="hardware-assembly-play">Play assembly</button>
+              </div>
+              <output id="hardware-assembly-step" class="assembly-count" aria-live="off"></output>
+            </div>
+            <p class="assembly-hint" id="hardware-help">CAD leg docking. Drag or use arrow keys to orbit.</p>
+            <div class="assembly-buttons" role="group" aria-label="Robot view">
+              <button type="button" id="hardware-zoom-out" aria-label="Zoom robot out">−</button>
+              <button type="button" id="hardware-zoom-in" aria-label="Zoom robot in">+</button>
+              <button type="button" id="hardware-reset">Reset view</button>
+            </div>
+          </div>
+        </article>
+        <article class="assembly-panel" aria-labelledby="assembly-steps-title">
+          <div class="assembly-panel-header">
+            <h3 id="assembly-steps-title">Interactive assembly</h3>
+            <output id="assembly-step-counter" class="assembly-count" aria-live="off"></output>
+          </div>
+          <div class="assembly-canvas">
+            <canvas id="assembly-step-canvas" tabindex="0" aria-label="Rotatable internal assembly" aria-describedby="assembly-step-help">Internal CAD assembly</canvas>
+            <p id="assembly-step-status" class="assembly-status" role="status" hidden></p>
+          </div>
+          <div class="assembly-panel-controls assembly-steps-controls">
+            <div class="assembly-step-choice">
+              <select id="assembly-step-select" aria-label="Assembly step"></select>
+              <label class="assembly-scrub"><span>Step progress</span><input id="assembly-step-scrub" type="range" min="0" max="100" step="1" value="0"></label>
+            </div>
+            <div class="assembly-button-row">
+              <div class="assembly-buttons" role="group" aria-label="Assembly playback">
+                <button type="button" id="assembly-step-prev">Previous</button>
+                <button type="button" id="assembly-step-play">Play</button>
+                <button type="button" id="assembly-step-next">Next</button>
+              </div>
+              <div class="assembly-buttons" role="group" aria-label="Assembly view">
+                <button type="button" id="assembly-step-zoom-out" aria-label="Zoom assembly out">−</button>
+                <button type="button" id="assembly-step-zoom-in" aria-label="Zoom assembly in">+</button>
+                <button type="button" id="assembly-step-shell" aria-pressed="true">Cutaway</button>
+                <button type="button" id="assembly-step-reset">Reset view</button>
+              </div>
+            </div>
+            <p class="assembly-hint" id="assembly-step-help">Drag to orbit the interior.</p>
+            <p id="assembly-step-caption" class="assembly-caption"></p>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap footer-inner"><span>Anonymous Authors · Supplementary Material</span><a href="#top">Back to top</a></div></footer>
+</body>
+</html>
